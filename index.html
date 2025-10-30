@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Husangey — Premium Rainbow Cards (HTML/CSS/JS)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  /* ---------- Base & Variables ---------- */
+  :root{
+    --bg: linear-gradient(90deg,#e51d27 0%,#f18f01 14%,#ffd400 28%,#5dd95d 42%,#0ea5e9 56%,#4b0082 70%,#c71585 84%);
+    --glass: rgba(255,255,255,0.85);
+    --muted: #6b7280;
+    --text: #0f172a;
+    --card-radius: 16px;
+    --card-shadow: 0 12px 40px rgba(2,6,23,0.28);
+    --accent: #0b6cff;
+    --glass-border: rgba(255,255,255,0.45);
+    --neon: rgba(255,255,255,0.12);
+  }
+
+  /* Theme modifiers (will be toggled by JS by adding class to body) */
+  body.theme-rainbow { --bg: linear-gradient(90deg,#e51d27 0%,#f18f01 14%,#ffd400 28%,#5dd95d 42%,#0ea5e9 56%,#4b0082 70%,#c71585 84%); --glass: rgba(255,255,255,0.92); --text:#05203a; --accent:#ff4081; --muted:#374151;}
+  body.theme-minimal { --bg: linear-gradient(180deg,#f8fafc,#eef2f7); --glass: rgba(255,255,255,0.98); --text:#0b1220; --accent:#0b6cff; --muted:#6b7280; --card-shadow: 0 8px 20px rgba(12,15,20,0.06);}
+  body.theme-dark { --bg: linear-gradient(180deg,#071021,#0b1220); --glass: rgba(6,10,15,0.55); --text:#e6eef8; --accent:#5dd95d; --muted:#9aa6b2; --card-shadow: 0 10px 30px rgba(0,0,0,0.6);}
+  /* body.theme-custom { default custom uses CSS variables set by JS } */
+
+  *{box-sizing:border-box}
+  html,body,#app{height:100%}
+  body{
+    margin:0;
+    font-family:Inter, Poppins, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    background: var(--bg);
+    min-height:100vh;
+    color:var(--text);
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:28px;
+    transition: background 350ms ease;
+  }
+
+  /* container */
+  #app{
+    width:100%;
+    max-width:1200px;
+  }
+
+  /* ---------- NAVBAR ---------- */
+  header.nav{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    justify-content:space-between;
+    background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+    padding:14px 18px;
+    border-radius:12px;
+    margin-bottom:18px;
+    border:1px solid var(--glass-border);
+    box-shadow: var(--card-shadow);
+    backdrop-filter: blur(8px) saturate(120%);
+  }
+  .brand{display:flex;gap:12px;align-items:center}
+  .brand-logo{
+    width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,var(--accent),#6d28d9);
+    color:white;font-weight:800;font-size:18px;box-shadow:0 6px 18px rgba(13,110,253,0.18);
+  }
+  .brand-title{font-weight:700;font-size:18px}
+  .nav-controls{display:flex;gap:8px;align-items:center}
+  .btn{
+    padding:8px 12px;border-radius:10px;border:none;cursor:pointer;font-weight:700;background:rgba(255,255,255,0.98);
+    color:var(--text); box-shadow:0 4px 12px rgba(2,6,23,0.06);
+  }
+  .btn.secondary{background:transparent;color:white;border:1px solid rgba(255,255,255,0.12)}
+  .theme-select{display:flex;gap:8px;align-items:center}
+  .theme-dot{width:12px;height:12px;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,0.25);cursor:pointer;border:2px solid rgba(255,255,255,0.25)}
+
+  /* ---------- LAYOUT ---------- */
+  .layout{display:grid;grid-template-columns:1fr 340px;gap:22px}
+  @media (max-width:980px){ .layout{grid-template-columns:1fr} }
+
+  /* ---------- MAIN AREA ---------- */
+  main.area{
+    display:flex;flex-direction:column;gap:18px;
+  }
+  .hero{
+    background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+    padding:18px;border-radius:14px;border:1px solid var(--glass-border);
+    display:flex;align-items:center;gap:14px;backdrop-filter: blur(6px);
+  }
+  .hero .title{font-size:20px;font-weight:700}
+  .hero .subtitle{color:var(--muted);font-size:14px}
+
+  /* ---------- CARDS GRID ---------- */
+  .cards{
+    display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;
+    justify-content:flex-start;
+  }
+  .card{
+    width:340px;
+    border-radius:var(--card-radius);
+    overflow:hidden;
+    background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.9));
+    border:1px solid rgba(255,255,255,0.6);
+    box-shadow:var(--card-shadow);
+    transition: transform .28s cubic-bezier(.2,.9,.2,1), box-shadow .28s ease;
+    position:relative;
+    display:flex;flex-direction:column;
+  }
+  body.theme-dark .card{ background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.06)}
+  .card:hover{ transform: translateY(-12px) rotateX(2deg); box-shadow: 0 30px 60px rgba(2,6,23,0.5) }
+
+  .media{
+    height:220px; width:100%; display:block; object-fit:cover; background:#111; position:relative;
+  }
+  .media img{width:100%;height:100%;object-fit:cover;display:block}
+
+  .card-body{padding:16px; display:flex; flex-direction:column; gap:10px; flex:1}
+  .card-title{font-weight:700;font-size:18px}
+  .card-desc{color:var(--muted);font-size:14px;flex:1}
+
+  /* actions */
+  .card-actions{display:flex;gap:10px;align-items:center; margin-top:6px}
+  .like-btn{display:inline-flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:none;cursor:pointer;font-weight:800;background:linear-gradient(180deg,#fff,#f5f7ff); box-shadow: 0 6px 18px rgba(2,6,23,0.06)}
+  .like-btn .heart{font-size:18px;transition: transform .22s ease}
+  .like-btn.liked{background: linear-gradient(90deg,#ffdde1,#ffd6e0); color:#7a0018}
+  .likes-count{min-width:36px;text-align:center}
+
+  /* comment area */
+  .comments{border-top:1px solid rgba(0,0,0,0.04); padding:12px; background: rgba(255,255,255,0.98)}
+  .comment{padding:8px 0;border-bottom:1px dashed rgba(0,0,0,0.03)}
+  .comment small{display:block;color:var(--muted);font-size:12px}
+  .comment-form{display:flex;gap:8px;margin-top:10px}
+  .comment-form input{flex:1;padding:8px;border-radius:10px;border:1px solid rgba(0,0,0,0.06)}
+  .comment-form button{padding:8px 10px;border-radius:10px;border:none;background:var(--accent);color:white;cursor:pointer;font-weight:700}
+
+  /* like burst animation */
+  .burst {
+    position:absolute; left:50%; top:40%; transform:translate(-50%,-50%); pointer-events:none; opacity:0;
+    transition:opacity .12s ease;
+  }
+  .burst.show{ opacity:1; animation: burstAnim .7s ease; }
+  @keyframes burstAnim{
+    0%{ transform:translate(-50%,-50%) scale(.6); opacity:1 }
+    60%{ transform:translate(-50%,-110%) scale(1.1); opacity:1 }
+    100%{ transform:translate(-50%,-180%) scale(.6); opacity:0 }
+  }
+
+  /* ---------- SIDEBAR ---------- */
+  aside.panel{
+    position:sticky; top:28px; align-self:flex-start;
+    background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.9)); padding:18px; border-radius:14px;
+    border:1px solid var(--glass-border); box-shadow:var(--card-shadow);
+  }
+  body.theme-dark aside.panel{ background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.06)}
+  .profile-img{width:120px;height:120px;border-radius:14px;object-fit:cover;display:block;margin:0 auto 10px}
+  .profile-name{font-weight:800;text-align:center}
+  .profile-desc{font-size:13px;color:var(--muted);text-align:center;margin-bottom:12px}
+
+  .settings{display:flex;flex-direction:column;gap:10px}
+  .settings input{padding:8px;border-radius:8px;border:1px solid rgba(0,0,0,0.06)}
+  .settings button{padding:10px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-weight:800;cursor:pointer}
+
+  /* footer */
+  footer.foot{margin-top:10px;margin-bottom: 30px; text-align:center;color:var(--muted);font-size:15px}
+
+  /* small screens */
+  @media (max-width:720px){
+    .cards{justify-content:center}
+    header.nav{flex-direction:column;align-items:stretch;gap:10px}
+    .nav-controls{justify-content:flex-end}
+  }
+</style>
+</head>
+<body class="theme-rainbow">
+  <div id="app">
+    <!-- NAV -->
+    <header class="nav" role="banner">
+      <div class="brand">
+        <div class="brand-logo">LGBT</div>
+        <div>
+          <div class="brand-title">Husangey</div>
+          <!-- <div class="subtitle" style="font-size:12px;color:var(--muted)">Premium Rainbow Cards — HTML/CSS/JS Demo</div> -->
+        </div>
+      </div>
+
+      <div class="nav-controls">
+        <div class="theme-select" title="Mavzuni tanlang">
+          <div class="theme-dot" id="dot-rainbow" style="background:linear-gradient(90deg,#e51d27,#f18f01,#ffd400,#5dd95d,#0ea5e9,#4b0082,#c71585)"></div>
+          <div class="theme-dot" id="dot-minimal" style="background:linear-gradient(90deg,#f8fafc,#eef2f7)"></div>
+          <div class="theme-dot" id="dot-dark" style="background:linear-gradient(90deg,#071021,#0b1220)"></div>
+          <div class="theme-dot" id="dot-custom" style="background:linear-gradient(90deg,#7c3aed,#06b6d4)"></div>
+        </div>
+        <button class="btn" id="btn-new-post" title="Yangi post qo'shish">+ Post</button>
+      </div>
+    </header>
+
+    <!-- LAYOUT -->
+    <div class="layout">
+      <!-- MAIN -->
+      <main class="area" role="main">
+        <div class="hero">
+          <div style="flex:1">
+            <div class="title">Salom! Salom Husangey ning LGBT jamiyatiga xush kelibsiz. Xurmat bilan Ilyosov Husan🌈🌈🌈</div>
+            <div class="subtitle">Bu yerda siz Lezbiyanlarni,Geylarni,Biseksual va Translarni topasiz.</div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <button class="btn secondary" id="btn-preview">Preview</button>
+            <!-- <div style="font-size:13px;color:var(--muted)">Real-ish demo — frontend only</div> -->
+          </div>
+        </div>
+
+        <!-- Cards -->
+        <section class="cards" id="cards">
+          <!-- JS will inject 2 cards here -->
+        </section>
+
+        <footer class="foot">© <span id="year"></span> — HusanLGBT.com🌈🌈🌈 saytiga obuna buliq quyishni unutmanglar!.Etiboringiz uchun rahmat</footer>
+      </main>
+
+      <!-- SIDEBAR -->
+      <aside class="panel" aria-label="Profil panel">
+        <img id="profileImg" class="profile-img" src="./img/Screenshot 2025-10-29 204507.png" alt="Profil rasm">
+        <div class="profile-name" id="profileName">Husangey</div>
+        <div class="profile-desc" id="profileDesc">Men LGBT asoschilaridan biri Husangey man. </div>
+
+        <div style="height:1px;background:rgba(0,0,0,0.04);margin:12px 0"></div>
+
+        <div class="settings">
+          <input id="inputName" placeholder="Ism" />
+          <input id="inputDesc" placeholder="Qisqacha tavsif" />
+          <input id="inputImg" placeholder="Rasm URL" />
+          <button id="saveProfile" class="settings-btn">Profilni saqlash</button>
+          <button id="resetData" class="settings-btn" style="background:#ef4444">Ma'lumotlarni tozalash</button>
+        </div>
+
+        <div style="margin-top:12px;font-size:13px;color:var(--muted)">
+          <!-- Eslatma: Bu demo faqat frontend. Agar xohlasangiz, keyingi bosqichda backend (Supabase/Firebase) bilan to‘liq global saqlash va real-time qo‘shaman. -->
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Modal: Create Post -->
+  <div id="modal" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,0.45);z-index:9999">
+    <div style="width:90%;max-width:520px;background:var(--glass);padding:18px;border-radius:12px;border:1px solid var(--glass-border);box-shadow:var(--card-shadow);">
+      <h3 style="margin:0 0 8px">Yangi post qo'shish</h3>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <input id="postTitle" placeholder="Sarlavha (ism)" />
+        <input id="postDesc" placeholder="Qisqacha tavsif" />
+        <input id="postImg" placeholder="Rasm URL" />
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+          <button id="modalCancel" class="btn secondary">Bekor</button>
+          <button id="modalSave" class="btn">Saqlash</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ========= Data + Storage Keys ========= */
+const LS = {
+  POSTS: 'premium:posts:v1',
+  LIKES: 'premium:likes:v1',      // { postId: [likeObj,...] }
+  COMMENTS: 'premium:comments:v1', // { postId: [commentObj,...] }
+  PROFILE: 'premium:profile:v1',
+  MYLIKES: 'premium:mylikes:v1',
+  THEME: 'premium:theme:v1'
+};
+
+/* initial 2 posts */
+const DEFAULT_POSTS = [
+  { id: 'p-1', title: 'Husangey', description: "Agar meni sikmoqchi bulsangiz, Manashu nomerga telefon qiling 702658892, Xotkasi 200ming sum kelorasilar!!! ", img: 'Screenshot 2025-10-29 204507.png'  },
+  // { id: 'p-2', title: 'Do‘stim', description: "U kod yozmaydi, lekin ajoyib maslahatlar beradi 😂", img: 'https://images.unsplash.com/photo-1518961297144-1e1400e1a5f6?q=80&w=1200&auto=format&fit=crop' }
+];
+
+/* helpers */
+const save = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+const load = (k, dv) => {
+  try{ const s = localStorage.getItem(k); return s ? JSON.parse(s) : dv } catch(e){ return dv }
+};
+const uid = (n=8) => Math.random().toString(36).slice(2,2+n);
+
+/* init storage */
+if(!localStorage.getItem(LS.POSTS)) save(LS.POSTS, DEFAULT_POSTS);
+if(!localStorage.getItem(LS.LIKES)) save(LS.LIKES, {});
+if(!localStorage.getItem(LS.COMMENTS)) save(LS.COMMENTS, {});
+if(!localStorage.getItem(LS.MYLIKES)) save(LS.MYLIKES, {});
+if(!localStorage.getItem(LS.PROFILE)) save(LS.PROFILE, { name:'Husan', desc:'Men LGBT asoschilaridan biri Husangey man 🌈.', img:'https://via.placeholder.com/600x360?text=Profil' });
+
+/* BroadcastChannel for same-browser realtime */
+const BC = ('BroadcastChannel' in window) ? new BroadcastChannel('premium_cards_channel') : null;
+function bcSend(type, payload){ if(BC) BC.postMessage({type,payload}); }
+
+/* ---------- THEME HANDLING ---------- */
+const body = document.body;
+const applyTheme = (theme) => {
+  body.classList.remove('theme-rainbow','theme-minimal','theme-dark','theme-custom');
+  body.classList.add(`theme-${theme}`);
+  save(LS.THEME, theme);
+  // if custom, custom colors will be set via CSS variables by setCustomTheme
+};
+const storedTheme = load(LS.THEME, 'rainbow');
+applyTheme(storedTheme);
+
+/* theme dots */
+document.getElementById('dot-rainbow').addEventListener('click', ()=> applyTheme('rainbow'));
+document.getElementById('dot-minimal').addEventListener('click', ()=> applyTheme('minimal'));
+document.getElementById('dot-dark').addEventListener('click', ()=> applyTheme('dark'));
+document.getElementById('dot-custom').addEventListener('click', ()=> {
+  applyTheme('custom');
+  // set example custom variables (you can expose a UI for customizing)
+  document.documentElement.style.setProperty('--bg','linear-gradient(120deg,#7c3aed,#06b6d4)');
+  document.documentElement.style.setProperty('--accent','#ffdd57');
+});
+
+/* ---------- PROFILE ---------- */
+const profileNameEl = document.getElementById('profileName');
+const profileDescEl = document.getElementById('profileDesc');
+const profileImgEl = document.getElementById('profileImg');
+const inputName = document.getElementById('inputName');
+const inputDesc = document.getElementById('inputDesc');
+const inputImg = document.getElementById('inputImg');
+const saveProfileBtn = document.getElementById('saveProfile');
+const resetDataBtn = document.getElementById('resetData');
+
+function loadProfileToUI(){
+  const p = load(LS.PROFILE, {});
+  profileNameEl.textContent = p.name || 'Anon';
+  profileDescEl.textContent = p.desc || '';
+  profileImgEl.src = p.img || 'https://via.placeholder.com/600x360?text=Profil';
+  inputName.value = p.name || '';
+  inputDesc.value = p.desc || '';
+  inputImg.value = p.img || '';
+}
+saveProfileBtn.addEventListener('click', ()=>{
+  const newP = { name: inputName.value || 'Anon', desc: inputDesc.value || '', img: inputImg.value || 'https://via.placeholder.com/600x360?text=Profil' };
+  save(LS.PROFILE, newP);
+  // broadcast and update UI
+  loadProfileToUI();
+  bcSend('profile:update', newP);
+});
+resetDataBtn.addEventListener('click', ()=>{
+  if(!confirm('Hamma local ma\'lumotlarni tozalaysizmi? (posts, likes, comments va profil)')) return;
+  localStorage.clear();
+  location.reload();
+});
+loadProfileToUI();
+
+/* ---------- CARDS RENDER + INTERACTIONS ---------- */
+const cardsRoot = document.getElementById('cards');
+
+function renderCards(){
+  const posts = load(LS.POSTS, DEFAULT_POSTS);
+  const likes = load(LS.LIKES, {});
+  const comments = load(LS.COMMENTS, {});
+  const mylikes = load(LS.MYLIKES, {});
+  cardsRoot.innerHTML = '';
+  posts.forEach(post => {
+    const c = document.createElement('article');
+    c.className = 'card';
+    c.dataset.id = post.id;
+
+    c.innerHTML = `
+      <div class="media"><img src="${escape(post.img)}" alt="${escape(post.title)}"></div>
+      <div class="card-body">
+        <div>
+          <div class="card-title">${escape(post.title)}</div>
+          <div class="card-desc">${escape(post.description)}</div>
+        </div>
+
+        <div class="card-actions">
+          <button class="like-btn" data-action="like" title="Like">
+            <span class="heart">🤍</span>
+            <span class="likes-count">0</span>
+          </button>
+
+          <div style="flex:1"></div>
+
+          <button class="btn secondary" data-action="focus" title="Fokus">Sharh</button>
+        </div>
+
+        <div class="comments" aria-live="polite"></div>
+
+        <form class="comment-form" data-post="${post.id}">
+          <input name="text" placeholder="Komment yozing..." autocomplete="off" />
+          <button type="submit">Jo'nat</button>
+        </form>
+      </div>
+
+      <div class="burst" aria-hidden="true">
+        <svg width="140" height="140" viewBox="0 0 140 140"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#ff9a9e"/><stop offset="1" stop-color="#fad0c4"/></linearGradient></defs><g fill="url(#g)"><circle cx="70" cy="70" r="10"/><circle cx="30" cy="30" r="6"/><circle cx="110" cy="40" r="5"/><circle cx="40" cy="105" r="4"/><circle cx="100" cy="100" r="6"/></g></svg>
+      </div>
+    `;
+
+    // set like count and heart state
+    const likeBtn = c.querySelector('.like-btn');
+    const likesArr = likes[post.id] || [];
+    c.querySelector('.likes-count').textContent = likesArr.length;
+    if(mylikes[post.id]) { likeBtn.classList.add('liked'); likeBtn.querySelector('.heart').textContent = '❤️' } else { likeBtn.querySelector('.heart').textContent = '🤍' }
+
+    // render comments
+    const commentsRoot = c.querySelector('.comments');
+    const arr = comments[post.id] || [];
+    if(arr.length === 0){
+      commentsRoot.innerHTML = `<div style="padding:8px;color:var(--muted)">Hech qanday comment yo'q — birinchilardan bo'ling!</div>`;
+    } else {
+      commentsRoot.innerHTML = '';
+      arr.forEach(cm => {
+        const d = document.createElement('div');
+        d.className = 'comment';
+        d.innerHTML = `<strong>${escape(cm.author)}</strong> <small>${new Date(cm.created_at).toLocaleString()}</small><div>${escape(cm.text)}</div>`;
+        commentsRoot.appendChild(d);
+      });
+    }
+
+    // events: like
+    likeBtn.addEventListener('click', async () => {
+      await handleLike(post.id, likeBtn, c);
+    });
+
+    // comment submit
+    const form = c.querySelector('.comment-form');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const txt = form.querySelector('input[name="text"]').value.trim();
+      if(!txt) return;
+      handleComment(post.id, txt);
+      form.querySelector('input[name="text"]').value = '';
+    });
+
+    // focus button scrolls to comment input
+    c.querySelector('[data-action="focus"]').addEventListener('click', ()=> {
+      c.querySelector('.comment-form input').focus();
+    });
+
+    cardsRoot.appendChild(c);
+  });
+}
+
+/* escape helper */
+function escape(s){ return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#039;"); }
+
+/* like handler */
+async function handleLike(postId, btnEl, cardEl){
+  const likes = load(LS.LIKES, {});
+  const myl = load(LS.MYLIKES, {});
+  likes[postId] = likes[postId] || [];
+  if(myl[postId]) {
+    // remove like (toggle)
+    // naive: remove last like object
+    likes[postId].pop();
+    delete myl[postId];
+    save(LS.LIKES, likes);
+    save(LS.MYLIKES, myl);
+    // UI update
+    btnEl.classList.remove('liked');
+    btnEl.querySelector('.heart').textContent = '🤍';
+    btnEl.querySelector('.likes-count').textContent = (likes[postId]||[]).length;
+    bcSend('like:remove', { postId });
+    return;
+  }
+
+  // add like
+  const likeObj = { id: uid(12), created_at: new Date().toISOString() };
+  likes[postId].push(likeObj);
+  myl[postId] = likeObj.id;
+  save(LS.LIKES, likes);
+  save(LS.MYLIKES, myl);
+
+  // UI: heart animation and count
+  btnEl.classList.add('liked');
+  btnEl.querySelector('.heart').textContent = '❤️';
+  btnEl.querySelector('.likes-count').textContent = likes[postId].length;
+
+  // show burst animation
+  const burst = cardEl.querySelector('.burst');
+  burst.classList.add('show');
+  setTimeout(()=> burst.classList.remove('show'), 800);
+
+  // broadcast to other tabs
+  bcSend('like:add', { postId, like: likeObj });
+}
+
+/* comment handler */
+function handleComment(postId, text){
+  const comments = load(LS.COMMENTS, {});
+  comments[postId] = comments[postId] || [];
+  const profile = load(LS.PROFILE, { name:'Guest' });
+  const comment = { id: uid(12), postId, author: profile.name || 'Guest', text, created_at: new Date().toISOString() };
+  comments[postId].push(comment);
+  save(LS.COMMENTS, comments);
+  // re-render
+  renderCards();
+  bcSend('comment:add', { postId, comment });
+}
+
+/* BroadcastChannel listener: sync across tabs */
+if(BC){
+  BC.onmessage = (ev) => {
+    const { type, payload } = ev.data;
+    if(type === 'like:add' || type === 'like:remove' || type === 'comment:add' || type === 'profile:update'){
+      // simply re-render for simplicity
+      if(type === 'profile:update') save(LS.PROFILE, payload);
+      renderCards();
+      loadProfileToUI();
+    }
+  };
+}
+
+/* ---------- Post Creation ---------- */
+const modal = document.getElementById('modal');
+document.getElementById('btn-new-post').addEventListener('click', ()=> modal.style.display = 'flex');
+document.getElementById('modalCancel').addEventListener('click', ()=> modal.style.display = 'none');
+document.getElementById('modalSave').addEventListener('click', ()=> {
+  const title = document.getElementById('postTitle').value.trim();
+  const desc = document.getElementById('postDesc').value.trim();
+  const img = document.getElementById('postImg').value.trim() || 'https://via.placeholder.com/800x500?text=Image';
+  if(!title) return alert('Sarlavha kiriting');
+  const posts = load(LS.POSTS, []);
+  const newPost = { id: 'p-' + uid(8), title, description: desc || '', img };
+  posts.unshift(newPost);
+  save(LS.POSTS, posts);
+  modal.style.display = 'none';
+  // clear inputs
+  document.getElementById('postTitle').value=''; document.getElementById('postDesc').value=''; document.getElementById('postImg').value='';
+  renderCards();
+  bcSend('post:new', newPost);
+});
+
+/* preview button */
+document.getElementById('btn-preview').addEventListener('click', ()=> {
+  alert('Bu frontend demo — real backend xohlasangiz Supabase yoki Firebase qo\'shamiz 🙂');
+});
+
+/* ---------- Init render ---------- */
+renderCards();
+document.getElementById('year').textContent = new Date().getFullYear();
+
+/* load profile to fill inputs initially */
+loadProfileToUI();
+
+/* Make sure profile edits in one tab update other tabs too */
+if(BC){
+  // also listen for storage events (some browsers)
+  window.addEventListener('storage', (e)=>{
+    if(e.key && e.key.startsWith('premium:')) renderCards();
+  });
+}
+
+/* Utility: click outside modal to close */
+modal.addEventListener('click', (e)=> { if(e.target === modal) modal.style.display='none' });
+
+/* END */
+</script>
+</body>
+</html>
